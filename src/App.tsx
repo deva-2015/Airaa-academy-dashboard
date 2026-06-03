@@ -11,7 +11,7 @@ import { SettingsDrawer } from './components/overlays/SettingsDrawer';
 import { StudentProfile } from './components/overlays/StudentProfile';
 import { DisambiguationOverlay } from './components/overlays/DisambiguationOverlay';
 import { PhoneNotification } from './components/overlays/PhoneNotification';
-import { SimpleChat } from './components/chat/SimpleChat';
+import { TestChat } from './components/chat/TestChat';
 
 import { DashboardPage } from './components/pages/DashboardPage';
 import { StudentsPage } from './components/pages/StudentsPage';
@@ -75,7 +75,7 @@ function InnerApp() {
           <PhoneNotification onRespond={() => {}} />
 
           {/* Floating chat */}
-          <SimpleChat />
+          <TestChat />
         </>
       )}
     </div>
