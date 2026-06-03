@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppProvider } from './contexts/AppContext';
 import { useApp } from './contexts/AppContext';
+import { useChatbot } from './hooks/useChatbot';
 
 import { Sidebar } from './components/layout/Sidebar';
 import { Topbar } from './components/layout/Topbar';
@@ -32,10 +33,9 @@ import type { Student } from './types';
 function InnerApp() {
   const { state, openProfile } = useApp();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { messages, sendMessage } = useChatbot();
 
   const broadcast = () => {};
-  const messages: any[] = [];
-  const sendMessage = () => {};
 
   function handleSelectDisambig(student: Student) {
     openProfile(student);
