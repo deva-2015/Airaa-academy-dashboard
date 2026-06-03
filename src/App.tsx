@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppProvider } from './contexts/AppContext';
 import { useApp } from './contexts/AppContext';
+import { useChatbot } from './hooks/useChatbot';
 
 import { Sidebar } from './components/layout/Sidebar';
 import { Topbar } from './components/layout/Topbar';
@@ -11,6 +12,7 @@ import { SettingsDrawer } from './components/overlays/SettingsDrawer';
 import { StudentProfile } from './components/overlays/StudentProfile';
 import { DisambiguationOverlay } from './components/overlays/DisambiguationOverlay';
 import { PhoneNotification } from './components/overlays/PhoneNotification';
+import { AiraaChat } from './components/chat/AiraaChat';
 
 import { DashboardPage } from './components/pages/DashboardPage';
 import { StudentsPage } from './components/pages/StudentsPage';
@@ -31,6 +33,7 @@ import type { Student } from './types';
 function InnerApp() {
   const { state, openProfile } = useApp();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { messages, sendMessage } = useChatbot();
 
   const broadcast = () => {};
 
@@ -73,8 +76,8 @@ function InnerApp() {
           <DisambiguationOverlay onSelectStudent={handleSelectDisambig} />
           <PhoneNotification onRespond={() => {}} />
 
-          {/* Floating chat - DISABLED FOR DEBUG */}
-          {/* <AiraaChat messages={messages} onSend={sendMessage} /> */}
+          {/* Floating chat */}
+          <AiraaChat messages={messages} onSend={sendMessage} />
         </>
       )}
     </div>
