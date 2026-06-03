@@ -1,51 +1,39 @@
 import { useState } from 'react';
-import { Fingerprint, Loader, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { teacherAccounts } from '../../data/teachers';
 
 export function LoginOverlay() {
   const { state, teacherLogin } = useApp();
-  const [step, setStep] = useState<'id' | 'fingerprint'>('id');
   const [teacherId, setTeacherId] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
-  const [showPasswordFallback, setShowPasswordFallback] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
-  const verifyTeacherId = () => {
+  const verifyTeacherId = async () => {
     const teacher = teacherAccounts.find(t => t.id === teacherId.toUpperCase());
-    if (teacher) {
-      setStep('fingerprint');
-      setError('');
-    } else {
+    if (!teacher) {
       setError('Use format E1G5 (Environment 1-3, Grade 1-9)');
+      return;
     }
-  };
 
-  const simulateFingerprint = async () => {
     setScanning(true);
     setError('');
     setSuccess(false);
 
     try {
       await new Promise(resolve => setTimeout(resolve, 1500));
-      const teacher = teacherAccounts.find(t => t.id === teacherId.toUpperCase());
-
-      if (teacher) {
-        setSuccess(true);
-        await new Promise(resolve => setTimeout(resolve, 800));
-        teacherLogin(teacher);
-      } else {
-        setError('Fingerprint verification failed.');
-        setScanning(false);
-      }
+      setSuccess(true);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      teacherLogin(teacher);
     } catch (err) {
-      setError('Fingerprint authentication failed. Please try again.');
+      setError('Fingerprint authentication failed.');
       setScanning(false);
     }
   };
+
 
   const handlePasswordLogin = () => {
     const teacher = teacherAccounts.find(t => t.id === teacherId.toUpperCase());
@@ -71,127 +59,80 @@ export function LoginOverlay() {
 
         <div className="text-center mb-10">
           <div className="text-3xl font-bold text-gray-900 mb-2">Teacher Portal</div>
-          <div className="text-base text-gray-600">
-            {step === 'id' ? 'Enter your Teacher ID' : 'Verify with fingerprint'}
+          <div className="text-base text-gray-600">Enter your credentials</div>
+        </div>
+
+        {/* Teacher ID */}
+        <div className="mb-6">
+          <label className="block text-xs text-gray-500 font-semibold mb-1.5">Teacher ID</label>
+          <input
+            value={teacherId}
+            onChange={e => {
+              setTeacherId(e.target.value.toUpperCase());
+              setError('');
+            }}
+            onKeyDown={e => e.key === 'Enter' && verifyTeacherId()}
+            type="text"
+            placeholder="E1G5, E2G1, E3G8..."
+            disabled={scanning || success}
+            className="w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 px-3.5 py-3 text-sm outline-none transition-colors duration-200 focus:border-indigo-500 box-border disabled:bg-gray-100"
+            autoFocus
+          />
+          <div className="text-xs text-gray-400 mt-2">Format: E[1-3]G[1-9] (e.g. E1G5)</div>
+        </div>
+
+        {/* OR Divider */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="flex-1 h-px bg-gray-200"></div>
+          <span className="text-xs text-gray-400 font-semibold">OR</span>
+          <div className="flex-1 h-px bg-gray-200"></div>
+        </div>
+
+        {/* Password */}
+        <div className="mb-6">
+          <label className="block text-xs text-gray-500 font-semibold mb-1.5">Password</label>
+          <div className="relative">
+            <input
+              value={password}
+              onChange={e => {
+                setPassword(e.target.value);
+                setError('');
+              }}
+              onKeyDown={e => e.key === 'Enter' && handlePasswordLogin()}
+              type={showPass ? 'text' : 'password'}
+              placeholder="Enter password"
+              disabled={scanning || success}
+              className="w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 px-3.5 py-3 pr-10 text-sm outline-none transition-colors duration-200 focus:border-indigo-500 box-border disabled:bg-gray-100"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPass(v => !v)}
+              disabled={scanning || success}
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-700 disabled:opacity-50"
+            >
+              {showPass ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
+            </button>
           </div>
         </div>
 
-        {/* Step 1: ID Verification */}
-        {step === 'id' ? (
-          <div className="mb-8">
-            <div className="mb-4">
-              <label className="block text-xs text-gray-500 font-semibold mb-1.5">Teacher ID</label>
-              <input
-                value={teacherId}
-                onChange={e => {
-                  setTeacherId(e.target.value.toUpperCase());
-                  setError('');
-                }}
-                onKeyDown={e => e.key === 'Enter' && verifyTeacherId()}
-                type="text"
-                placeholder="E1G5, E2G1, E3G8..."
-                className="w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 px-3.5 py-3 text-sm outline-none transition-colors duration-200 focus:border-indigo-500 box-border"
-                autoFocus
-              />
-              <div className="text-xs text-gray-400 mt-2">Format: E[1-3]G[1-9] (e.g. E1G5)</div>
-            </div>
+        {/* Buttons */}
+        <div className="flex gap-3">
+          <button
+            onClick={verifyTeacherId}
+            disabled={!teacherId || scanning || success}
+            className="flex-1 py-3 rounded-xl text-white font-bold transition-all duration-200 bg-gradient-to-r from-indigo-500 to-blue-500 hover:shadow-lg hover:shadow-indigo-300 active:scale-95 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          >
+            {scanning && success ? 'Logging in...' : scanning ? 'Scanning...' : 'Fingerprint'}
+          </button>
 
-            <button
-              onClick={verifyTeacherId}
-              disabled={!teacherId}
-              className="w-full py-4 rounded-xl text-white font-bold text-lg transition-all duration-200 bg-gradient-to-r from-indigo-500 to-blue-500 hover:shadow-lg hover:shadow-indigo-300 active:scale-95 disabled:bg-gray-400 disabled:cursor-not-allowed"
-            >
-              Or Verify with Fingerprint
-            </button>
-          </div>
-        ) : (
-          /* Step 2: Fingerprint/Password */
-          <>
-            {!showPasswordFallback ? (
-              <div
-                onClick={!scanning && !success ? simulateFingerprint : undefined}
-                className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
-                  scanning
-                    ? 'bg-gradient-to-br from-indigo-500 to-blue-500 shadow-lg shadow-indigo-400 cursor-wait'
-                    : success
-                    ? 'bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg shadow-green-400'
-                    : 'bg-gradient-to-br from-gray-100 to-gray-200 hover:shadow-lg cursor-pointer'
-                }`}
-              >
-                {scanning && <Loader size={48} className="text-white animate-spin" strokeWidth={1.5} />}
-                {success && <span className="text-4xl select-none">✓</span>}
-                {!scanning && !success && <Fingerprint size={56} className="text-gray-700" strokeWidth={1.5} />}
-              </div>
-            ) : (
-              /* Password Fallback */
-              <div className="mb-8">
-                <div className="mb-4">
-                  <label className="block text-xs text-gray-500 font-semibold mb-1.5">Password</label>
-                  <div className="relative">
-                    <input
-                      value={password}
-                      onChange={e => {
-                        setPassword(e.target.value);
-                        setError('');
-                      }}
-                      onKeyDown={e => e.key === 'Enter' && handlePasswordLogin()}
-                      type={showPass ? 'text' : 'password'}
-                      placeholder="Enter password"
-                      className="w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 px-3.5 py-3 pr-20 text-sm outline-none transition-colors duration-200 focus:border-indigo-500 box-border"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass(v => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-700"
-                    >
-                      {showPass ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Button */}
-            <button
-              onClick={showPasswordFallback ? handlePasswordLogin : simulateFingerprint}
-              disabled={scanning || success}
-              className={`w-full py-4 rounded-xl text-white font-bold text-lg transition-all duration-200 ${
-                scanning || success
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-indigo-500 to-blue-500 hover:shadow-lg hover:shadow-indigo-300 active:scale-95'
-              }`}
-            >
-              {success ? 'Logging in...' : scanning ? 'Scanning...' : showPasswordFallback ? 'Sign In' : 'Start Fingerprint Scan'}
-            </button>
-
-            {/* Toggle Password Option */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowPasswordFallback(!showPasswordFallback);
-                setError('');
-                setPassword('');
-              }}
-              className="w-full mt-3 py-2 text-sm text-indigo-600 hover:text-indigo-700 font-semibold transition-colors"
-            >
-              {showPasswordFallback ? '← Back to Fingerprint' : 'Enter Password'}
-            </button>
-
-            {/* Back to ID Button */}
-            <button
-              type="button"
-              onClick={() => {
-                setStep('id');
-                setError('');
-                setScanning(false);
-              }}
-              className="w-full mt-2 py-2 text-sm text-gray-600 hover:text-gray-700 font-semibold transition-colors"
-            >
-              ← Change Teacher ID
-            </button>
-          </>
-        )}
+          <button
+            onClick={handlePasswordLogin}
+            disabled={!teacherId || !password || scanning || success}
+            className="flex-1 py-3 rounded-xl text-white font-bold transition-all duration-200 bg-gradient-to-r from-green-500 to-emerald-500 hover:shadow-lg hover:shadow-green-300 active:scale-95 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          >
+            Sign In
+          </button>
+        </div>
 
         {error && (
           <p className="text-red-500 text-sm mt-4 text-center bg-red-50 p-3 rounded-lg">{error}</p>
