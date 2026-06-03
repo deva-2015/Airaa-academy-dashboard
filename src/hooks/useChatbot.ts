@@ -72,9 +72,11 @@ export function useChatbot() {
     }
 
     // Check what they're asking about
-    const isAskingAboutPerformance = /performance|grade|score|mark|how.*doing|progress/i.test(lower);
-    const isAskingAboutAttendance = /attendance|present|absent|missing|class/i.test(lower);
-    const isAskingAboutStats = /average|statistics|stats|total|overall/i.test(lower);
+    const isAskingAboutPerformance = /performance|grade|score|mark|how.*doing|progress|struggling|needs.*help|weak/i.test(lower);
+    const isAskingAboutAttendance = /attendance|present|absent|missing|skip.*class|coming.*class/i.test(lower);
+    const isAskingAboutStats = /average|statistics|stats|total|overall|summary/i.test(lower);
+    const isAskingAboutBest = /best.*student|top.*performer|highest|who.*good|excellent/i.test(lower);
+    const isAskingAboutWorst = /worst|lowest|struggling|poor.*performance|fail/i.test(lower);
 
     const myStudents = state.students.filter(s => state.currentTeacher?.classes.includes(s.class));
 
@@ -137,13 +139,22 @@ export function useChatbot() {
       const avgGrade = Math.round(myStudents.reduce((sum, s) => sum + calcAvg(s), 0) / myStudents.length);
       const avgAttendance = Math.round(myStudents.reduce((sum, s) => sum + s.attendance, 0) / myStudents.length);
       const topStudent = myStudents.reduce((max, s) => calcAvg(s) > calcAvg(max) ? s : max);
+      const bottomStudent = myStudents.reduce((min, s) => calcAvg(s) < calcAvg(min) ? s : min);
+      const bestAttendance = myStudents.reduce((max, s) => s.attendance > max.attendance ? s : max);
+      const worstAttendance = myStudents.reduce((min, s) => s.attendance < min.attendance ? s : min);
+      const gradeRange = `${Math.round(bottomStudent ? calcAvg(bottomStudent) : 0)}% - ${Math.round(calcAvg(topStudent))}%`;
 
       push(
-        `📈 **Class Analytics**\n\n` +
-        `Total Students: ${myStudents.length}\n` +
-        `Average Grade: ${avgGrade}%\n` +
-        `Average Attendance: ${avgAttendance}%\n` +
-        `Top Performer: ${topStudent.name} (${calcAvg(topStudent)}%)`,
+        `📊 **Complete Class Analytics**\n\n` +
+        `👥 Total Students: ${myStudents.length}\n\n` +
+        `**Grades:**\n` +
+        `📈 Average: ${avgGrade}%\n` +
+        `🏆 Range: ${gradeRange}\n` +
+        `⭐ Top: ${topStudent.name} (${Math.round(calcAvg(topStudent))}%)\n\n` +
+        `**Attendance:**\n` +
+        `📅 Average: ${avgAttendance}%\n` +
+        `✅ Best: ${bestAttendance.name} (${bestAttendance.attendance}%)\n` +
+        `⚠️ Lowest: ${worstAttendance.name} (${worstAttendance.attendance}%)`,
         'bot'
       );
       return;
@@ -152,12 +163,26 @@ export function useChatbot() {
     if (isAskingAboutPerformance) {
       const below70 = myStudents.filter(s => calcAvg(s) < 70);
       const above90 = myStudents.filter(s => calcAvg(s) >= 90);
+      const avg50to70 = myStudents.filter(s => calcAvg(s) >= 70 && calcAvg(s) < 90);
+      const classAvg = Math.round(myStudents.reduce((sum, s) => sum + calcAvg(s), 0) / myStudents.length);
+
+      let insight = '';
+      if (below70.length === 0) {
+        insight = '✨ Excellent! All students are performing above 70%.';
+      } else if (below70.length <= 3) {
+        insight = `⚠️ ${below70.length} student(s) need targeted support. Consider extra sessions.`;
+      } else {
+        insight = `⚠️ ${below70.length} students are struggling. This needs immediate attention!`;
+      }
 
       push(
-        `📚 **Class Performance**\n\n` +
-        `Excellent (90%+): ${above90.length} students\n` +
-        `Needs Attention (<70%): ${below70.length} students\n\n` +
-        `${below70.length > 0 ? '⚠️ Students needing support:\n' + below70.slice(0, 3).map(s => `• ${s.name} (${calcAvg(s)}%)`).join('\n') : '✨ Great class performance overall!'}`,
+        `📚 **Class Performance Analysis**\n\n` +
+        `Class Average: ${classAvg}%\n` +
+        `🏆 Excellent (90%+): ${above90.length} students\n` +
+        `✅ Good (70-90%): ${avg50to70.length} students\n` +
+        `⚠️ Below 70%: ${below70.length} students\n\n` +
+        `${insight}\n\n` +
+        `${below70.length > 0 ? 'Students needing support:\n' + below70.slice(0, 5).map(s => `• ${s.name} (${calcAvg(s)}%)`).join('\n') : ''}`,
         'bot'
       );
       return;
@@ -165,12 +190,64 @@ export function useChatbot() {
 
     if (isAskingAboutAttendance) {
       const lowAttendance = myStudents.filter(s => s.attendance < 75);
+      const veryLow = myStudents.filter(s => s.attendance < 60);
+      const classAttendance = Math.round(myStudents.reduce((sum, s) => sum + s.attendance, 0) / myStudents.length);
+
+      let attendanceInsight = '';
+      if (classAttendance >= 90) {
+        attendanceInsight = '✨ Excellent attendance! Keep it up.';
+      } else if (classAttendance >= 80) {
+        attendanceInsight = '✅ Good attendance overall.';
+      } else if (classAttendance >= 75) {
+        attendanceInsight = '⚠️ Attendance is slightly below ideal. Some follow-up needed.';
+      } else {
+        attendanceInsight = '⚠️ Class attendance needs improvement. Contact parents/guardians.';
+      }
 
       push(
-        `📅 **Attendance Overview**\n\n` +
-        `Class Average: ${Math.round(myStudents.reduce((sum, s) => sum + s.attendance, 0) / myStudents.length)}%\n` +
-        `Regular Attendance (75%+): ${myStudents.length - lowAttendance.length} students\n` +
-        `${lowAttendance.length > 0 ? `Low Attendance (<75%): ${lowAttendance.length} students` : 'All students have good attendance!'}`,
+        `📅 **Attendance Analysis**\n\n` +
+        `Class Average: ${classAttendance}%\n` +
+        `✅ Good Attendance (75%+): ${myStudents.length - lowAttendance.length} students\n` +
+        `⚠️ Low Attendance (<75%): ${lowAttendance.length} students\n` +
+        `🔴 Very Low (<60%): ${veryLow.length} students\n\n` +
+        `${attendanceInsight}\n\n` +
+        `${veryLow.length > 0 ? 'Critical:\n' + veryLow.slice(0, 3).map(s => `• ${s.name} (${s.attendance}%)`).join('\n') : ''}`,
+        'bot'
+      );
+      return;
+    }
+
+    if (isAskingAboutBest) {
+      const topStudent = myStudents.reduce((max, s) => calcAvg(s) > calcAvg(max) ? s : max);
+      const topAttendance = myStudents.reduce((max, s) => s.attendance > max.attendance ? s : max);
+
+      push(
+        `🏆 **Top Performers**\n\n` +
+        `⭐ Best Grades: ${topStudent.name}\n` +
+        `   Average: ${Math.round(calcAvg(topStudent))}%\n\n` +
+        `✅ Best Attendance: ${topAttendance.name}\n` +
+        `   Attendance: ${topAttendance.attendance}%`,
+        'bot'
+      );
+      return;
+    }
+
+    if (isAskingAboutWorst) {
+      const struggling = myStudents.filter(s => calcAvg(s) < 70).sort((a, b) => calcAvg(a) - calcAvg(b));
+      const lowAttendance = myStudents.filter(s => s.attendance < 75).sort((a, b) => a.attendance - b.attendance);
+
+      if (struggling.length === 0 && lowAttendance.length === 0) {
+        push(
+          `✨ Great news! No students are struggling with grades or attendance.`,
+          'bot'
+        );
+        return;
+      }
+
+      push(
+        `⚠️ **Students Needing Support**\n\n` +
+        `${struggling.length > 0 ? `**Low Grades (<70%):**\n` + struggling.slice(0, 3).map(s => `• ${s.name} (${Math.round(calcAvg(s))}%)`).join('\n') + '\n\n' : ''}` +
+        `${lowAttendance.length > 0 ? `**Low Attendance (<75%):**\n` + lowAttendance.slice(0, 3).map(s => `• ${s.name} (${s.attendance}%)`).join('\n') : ''}`,
         'bot'
       );
       return;
@@ -181,9 +258,11 @@ export function useChatbot() {
       `I can help you with:\n\n` +
       `• Find student by name, class, or roll number\n` +
       `• Check grades and performance\n` +
-      `• Review attendance\n` +
-      `• Get class analytics\n\n` +
-      `Example: "Show me class 5A" or "How is Aarav doing?"`,
+      `• Review attendance patterns\n` +
+      `• Get detailed class analytics\n` +
+      `• Identify top performers\n` +
+      `• Find students needing support\n\n` +
+      `Examples: "How is Aarav doing?" "Show top students" "Who's struggling?" "Class 5A attendance"`,
       'bot'
     );
   }, [state.currentTeacher, state.students, push, openProfile, setChatOpen]);
