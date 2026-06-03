@@ -1,15 +1,20 @@
 import { useState } from 'react';
+import { useApp } from '../../contexts/AppContext';
+import { useChatbot } from '../../hooks/useChatbot';
 
 export function TestChat() {
+  const { state } = useApp();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<{text: string; user: boolean}[]>([]);
+  const { messages, sendMessage } = useChatbot();
   const [input, setInput] = useState('');
 
   const send = () => {
     if (!input.trim()) return;
-    setMessages([...messages, {text: input, user: true}, {text: "Bot: " + input, user: false}]);
+    sendMessage(input);
     setInput('');
   };
+
+  if (!state.currentTeacher) return null;
 
   return (
     <>
@@ -90,22 +95,19 @@ export function TestChat() {
               gap: '10px',
             }}
           >
-            {messages.length === 0 && (
-              <div style={{ color: '#999', fontSize: '12px' }}>
-                No messages yet. Try typing "hi"!
-              </div>
-            )}
-            {messages.map((msg, i) => (
+            {messages.map((msg) => (
               <div
-                key={i}
+                key={msg.id}
                 style={{
-                  backgroundColor: msg.user ? '#6c63ff' : '#f0f0f0',
-                  color: msg.user ? 'white' : 'black',
+                  backgroundColor: msg.role === 'user' ? '#6c63ff' : '#f0f0f0',
+                  color: msg.role === 'user' ? 'white' : 'black',
                   padding: '10px 12px',
                   borderRadius: '8px',
                   maxWidth: '80%',
-                  alignSelf: msg.user ? 'flex-end' : 'flex-start',
+                  alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
                   fontSize: '13px',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
                 }}
               >
                 {msg.text}
