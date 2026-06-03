@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
-import { students, CLASS_NAMES } from '../../data/students';
+import { CLASS_NAMES } from '../../data/students';
 import { faculty } from '../../data/faculty';
-import { calcAvg, isMyChild } from '../../utils/student';
+import { calcAvg, isMyStudent } from '../../utils/student';
 import { getAttendanceStatus, getAttendanceColor } from '../../utils/attendance';
 import { DataTable } from '../shared/DataTable';
 import type { Faculty } from '../../types';
@@ -15,7 +15,7 @@ export function StudentsPage() {
   const [tab, setTab] = useState<Tab>('students');
   const [filterClass, setFilterClass] = useState<string>('all');
 
-  const filtered = filterClass === 'all' ? students : students.filter(s => s.class === filterClass);
+  const filtered = filterClass === 'all' ? state.students : state.students.filter(s => s.class === filterClass);
 
   const facultyCols = [
     { header: 'Name',       render: (f: Faculty) => f.name },
@@ -76,7 +76,7 @@ export function StudentsPage() {
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  {['Name','Class','Roll No.','Attendance','Avg Score'].map(h => (
+                  {['Name','Parent / Guardian','Class','Roll No.','Attendance','Avg Score'].map(h => (
                     <th key={h} className="bg-surface-deep text-text-dim px-3 py-3 text-left font-semibold border-b border-border-subtle">{h}</th>
                   ))}
                 </tr>
@@ -84,8 +84,8 @@ export function StudentsPage() {
               <tbody>
                 {filtered.map(s => {
                   const avg = calcAvg(s);
-                  const mine = isMyChild(s, state.currentParent);
-                  const scoresHidden = state.privacyOn && !mine && !!state.currentParent;
+                  const mine = isMyStudent(s, state.currentTeacher);
+                  const scoresHidden = state.privacyOn && !mine && !!state.currentTeacher;
                   const status = getAttendanceStatus(s);
                   const statusColor = getAttendanceColor(status);
                   return (
@@ -94,6 +94,7 @@ export function StudentsPage() {
                         {s.name}
                         {mine && <span className="text-[10px] bg-[rgba(108,99,255,0.2)] text-brand-light rounded px-1.5 py-0.5 ml-1.5">My Child</span>}
                       </td>
+                      <td className="px-3 py-3 border-b border-border-subtle text-text-dim">{s.parentName}</td>
                       <td className="px-3 py-3 border-b border-border-subtle text-text-body">Grade {s.class}</td>
                       <td className="px-3 py-3 border-b border-border-subtle text-text-body">{s.roll}</td>
                       <td className="px-3 py-3 border-b border-border-subtle">

@@ -1,0 +1,3 @@
+name = "aira-academy-dashboard"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-06-01"

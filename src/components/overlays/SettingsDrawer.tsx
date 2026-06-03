@@ -2,7 +2,6 @@ import React from 'react';
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
 import { Toggle } from '../shared/Toggle';
-import { students } from '../../data/students';
 
 interface Props {
   open: boolean;
@@ -56,12 +55,9 @@ const SmallBtn = ({ children }: { children: string }) => (
 );
 
 export function SettingsDrawer({ open, onClose }: Props) {
-  const { state, setPrivacy, logout } = useApp();
-  const { currentParent, privacyOn } = state;
+  const { state, logout } = useApp();
+  const { currentTeacher } = state;
 
-  const myChild = currentParent
-    ? students.find(s => s.class === currentParent.childClass && s.roll === currentParent.childRoll)
-    : null;
 
   return (
     <>
@@ -94,30 +90,34 @@ export function SettingsDrawer({ open, onClose }: Props) {
           </button>
         </div>
 
-        {/* Parent card */}
-        {currentParent && (
-          <div className="m-4 bg-gradient-to-br from-[#1a1535] to-surface border border-[#6c63ff44] rounded-xl p-4">
-            <div className="text-[11px] text-brand font-bold font-mono tracking-[0.5px] mb-1">
-              {currentParent.id}
+        {/* Account cards */}
+        {currentTeacher && (
+          <div className="mx-4 mt-4 flex flex-col gap-3">
+            {/* Parent row */}
+            <div className="bg-gradient-to-br from-[#1a1535] to-surface border border-[#6c63ff44] rounded-xl p-4">
+              <div className="text-[10px] text-brand font-bold font-mono tracking-[0.5px] mb-1">{currentTeacher.id}</div>
+              <div className="text-[10px] text-text-dim uppercase tracking-[0.5px] mb-0.5">Teacher Profile</div>
+              <div className="text-[15px] font-bold text-text-heading">{currentTeacher.name}</div>
             </div>
-            <div className="text-[15px] font-bold text-text-heading">{currentParent.name}</div>
-            <div className="text-xs text-text-dim mt-1">
-              {myChild
-                ? `Child: ${myChild.name}  |  Grade ${myChild.class} · Roll #${myChild.roll}`
-                : 'Child: Not found'}
+
+            {/* Child row — clearly separated */}
+            <div className="bg-surface-deep border border-border-subtle rounded-xl p-4">
+              <div className="text-[10px] text-text-dim uppercase tracking-[0.5px] mb-1">Teacher Info</div>
+              {currentTeacher ? (
+                <>
+                  <div className="text-[15px] font-bold text-text-heading">{currentTeacher.name}</div>
+                  <div className="text-xs text-text-dim mt-1">{currentTeacher.subject} &nbsp;·&nbsp; {currentTeacher.id}</div>
+                </>
+              ) : (
+                <div className="text-xs text-text-dim">Not logged in</div>
+              )}
             </div>
           </div>
         )}
 
-        {/* Privacy */}
+        {/* Security */}
         <div className="px-6 pt-4 pb-2">
-          <SectionLabel>Privacy</SectionLabel>
-          <SettingsItem
-            icon="🔒"
-            label="Privacy Server"
-            sub="Hide other students' fees & scores"
-            right={<Toggle on={privacyOn} onChange={setPrivacy} />}
-          />
+          <SectionLabel>Security</SectionLabel>
           <SettingsItem
             icon="🛡"
             label="Two-Factor Auth"
@@ -165,7 +165,7 @@ export function SettingsDrawer({ open, onClose }: Props) {
         <div className="px-6 pt-4 pb-2">
           <SectionLabel>Support</SectionLabel>
           <SettingsItem icon="💬" label="Help & Support" sub="admin@airaacademy.in" />
-          <SettingsItem icon="ℹ" label="About Aira Academy" sub="v2.1.0 · 2025–26" />
+          <SettingsItem icon="ℹ" label="About Airaa Academy" sub="v2.1.0 · 2025–26" />
           <SettingsItem
             icon="🚪"
             label="Log Out"

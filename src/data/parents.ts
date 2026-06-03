@@ -9,7 +9,7 @@ interface NamedParentSeed {
 
 const NAMED_PARENT_SEEDS: NamedParentSeed[] = [
   { name: 'Rajesh Kumar',  initial: 'R', childName: 'Aarav Kumar'   },
-  { name: 'Sunita Patel',  initial: 'S', childName: 'Diya Patel'    },
+  { name: 'Sunita Patel',  initial: 'S', childName: 'Ramesh Shetty' },
   { name: 'Mohammed Ali',  initial: 'M', childName: 'Ayaan Ali'     },
   { name: 'Meena Reddy',   initial: 'M', childName: 'Aanya Reddy'   },
   { name: "David D'Souza", initial: 'D', childName: "Ethan D'Souza" },
@@ -30,11 +30,14 @@ export const parentAccounts: ParentAccount[] = (() => {
       idx++;
       const padded = String(idx).padStart(3, '0');
       const named = NAMED_PARENT_SEEDS[idx - 1] as NamedParentSeed | undefined;
+      const student = students.find(s => s.class === className && s.roll === roll);
+      const generatedName = student ? student.parentName.replace(/^(Mr\.|Mrs\.)\s*/, '') : `Parent ${padded}`;
+      const generatedInitial = generatedName.charAt(0);
       accounts.push({
         id: `AIRA-PAR-${padded}`,
         password: `Parent@${padded}`,
-        name: named ? named.name : `Parent ${padded}`,
-        initial: named ? named.initial : 'P',
+        name: named ? named.name : generatedName,
+        initial: named ? named.initial : generatedInitial,
         childClass: className,
         childRoll: roll,
         childName: named ? named.childName : null,

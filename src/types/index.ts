@@ -12,6 +12,7 @@ export interface Student {
   hindi: number;
   fees: number;
   remarks: string;
+  parentName: string;
 }
 
 export interface Faculty {

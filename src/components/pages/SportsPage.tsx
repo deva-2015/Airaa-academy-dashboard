@@ -12,9 +12,9 @@ const TEAMS = [
 ];
 
 const EVENTS = [
-  { name: 'Inter-School Cricket Tournament', date: 'May 10, 2026', venue: 'Aira Academy Ground',       status: '● Registrations Open', borderColor: '#6c63ff', statusColor: '#51cf66' },
+  { name: 'Inter-School Cricket Tournament', date: 'May 10, 2026', venue: 'Airaa Academy Ground',       status: '● Registrations Open', borderColor: '#6c63ff', statusColor: '#51cf66' },
   { name: 'District Badminton Championship', date: 'May 18, 2026', venue: 'Koramangala Indoor Stadium', status: '● Team Selected',       borderColor: '#ffd43b', statusColor: '#ffd43b' },
-  { name: 'Annual Sports Day',               date: 'June 5, 2026', venue: 'Aira Academy Ground',       status: '● All Students',        borderColor: '#ff6b6b', statusColor: '#ff6b6b' },
+  { name: 'Annual Sports Day',               date: 'June 5, 2026', venue: 'Airaa Academy Ground',       status: '● All Students',        borderColor: '#ff6b6b', statusColor: '#ff6b6b' },
 ];
 
 const ATHLETES = [

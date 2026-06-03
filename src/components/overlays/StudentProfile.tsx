@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
-import { calcAvg, calcTotal, isMyChild } from '../../utils/student';
+import { calcAvg, calcTotal, isMyStudent } from '../../utils/student';
 import { getGrade } from '../../utils/grades';
 import { formatCurrency } from '../../utils/format';
 import { subjectRemarksPool, subjectTeachers } from '../../data/remarks';
@@ -47,7 +47,7 @@ export function StudentProfile() {
 
   if (!student) {
     return (
-      <div className="fixed inset-0 bg-bg-base z-[2000] flex flex-col translate-x-full transition-transform duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]" />
+      <div className="fixed inset-0 bg-white z-[2000] flex flex-col translate-x-full transition-transform duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]" />
     );
   }
 
@@ -55,7 +55,7 @@ export function StudentProfile() {
   const total = calcTotal(student);
   const { grade, color: gradeColor } = getGrade(avg);
   const pass = avg >= 50;
-  const mine = isMyChild(student, state.currentParent);
+  const mine = isMyStudent(student, state.currentTeacher);
 
   const subjects: SubjectInfo[] = SUBJECTS.map(s => ({ ...s, score: student[s.key] }));
   const activeSubj = subjects[activeSubjIdx];
@@ -67,20 +67,20 @@ export function StudentProfile() {
   return (
     <div
       className={clsx(
-        'fixed inset-0 bg-bg-base z-[2000] flex flex-col overflow-y-auto',
+        'fixed inset-0 bg-white z-[2000] flex flex-col overflow-y-auto',
         'transition-transform duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
         open ? 'translate-x-0' : 'translate-x-full',
       )}
     >
       {/* Topbar */}
-      <div className="flex items-center gap-4 px-10 py-[18px] bg-surface border-b border-border-subtle sticky top-0 z-10">
+      <div className="flex items-center gap-4 px-10 py-[18px] bg-white border-b border-gray-200 sticky top-0 z-10">
         <button
           onClick={closeProfile}
-          className="bg-surface-hover border border-border-subtle text-text-body px-[18px] py-2 rounded-md cursor-pointer text-[13px] font-semibold transition-all duration-200 flex items-center gap-2 hover:bg-border-subtle hover:text-text-heading"
+          className="bg-gray-100 border border-gray-200 text-gray-900 px-[18px] py-2 rounded-md cursor-pointer text-[13px] font-semibold transition-all duration-200 flex items-center gap-2 hover:bg-gray-200 hover:text-gray-900"
         >
           ← Back to Dashboard
         </button>
-        <div className="text-sm text-text-dim">
+        <div className="text-sm text-gray-500">
           Airaa AI &nbsp;›&nbsp; <span className="text-brand font-semibold">Student Profile</span>
         </div>
       </div>
@@ -93,15 +93,16 @@ export function StudentProfile() {
             {student.name.charAt(0)}
           </div>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold text-text-heading mb-1.5 font-sora">{student.name}</h1>
+            <h1 className="text-3xl font-bold text-gray-900 mb-1.5 font-sora">{student.name}</h1>
             <div className="flex gap-4 flex-wrap">
               {[
                 { label: 'Class', value: student.class },
                 { label: 'Roll', value: `#${student.roll}` },
                 { label: 'Attendance', value: `${student.attendance}%` },
+                { label: 'Parent / Guardian', value: student.parentName },
               ].map(chip => (
-                <div key={chip.label} className="bg-surface-hover border border-border-subtle rounded-full px-3.5 py-1 text-xs text-text-dim">
-                  {chip.label} <strong className="text-text-body">{chip.value}</strong>
+                <div key={chip.label} className="bg-gray-100 border border-gray-200 rounded-full px-3.5 py-1 text-xs text-gray-500">
+                  {chip.label} <strong className="text-gray-900">{chip.value}</strong>
                 </div>
               ))}
             </div>
@@ -109,13 +110,13 @@ export function StudentProfile() {
         </div>
 
         {/* Grade banner */}
-        <div className="flex items-center justify-between bg-gradient-to-br from-[#1a1f35] to-surface border border-[#6c63ff44] rounded-xl px-7 py-5 mb-8">
+        <div className="flex items-center justify-between bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl px-7 py-5 mb-8">
           <div>
-            <div className="text-[13px] text-text-dim mb-1.5">Overall Performance</div>
+            <div className="text-[13px] text-gray-500 mb-1.5">Overall Performance</div>
             <div className="text-[56px] font-bold leading-none font-sora" style={{ color: gradeColor }}>{grade}</div>
           </div>
           <div className="text-right">
-            <div className="text-[22px] font-bold text-text-heading">{total} / 500</div>
+            <div className="text-[22px] font-bold text-gray-900">{total} / 500</div>
             <div className="text-sm font-semibold mt-1" style={{ color: pass ? '#51cf66' : '#ff6b6b' }}>
               {pass ? '✓ Passed' : '✗ Failed'}
             </div>
@@ -123,17 +124,17 @@ export function StudentProfile() {
         </div>
 
         {/* Subject scores */}
-        <h2 className="text-base font-semibold text-text-heading mb-4 pb-2.5 border-b border-border-subtle">Subject-wise Scores</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-4 pb-2.5 border-b border-gray-200">Subject-wise Scores</h2>
         <div className="grid grid-cols-2 gap-3.5 mb-6">
           {subjects.map(s => (
-            <div key={s.key} className="bg-surface border border-border-subtle rounded-xl p-4">
+            <div key={s.key} className="bg-white border border-gray-200 rounded-xl p-4">
               <div className="flex justify-between mb-2 text-[13px]">
-                <span className="text-text-body font-semibold">{s.name}</span>
+                <span className="text-gray-900 font-semibold">{s.name}</span>
                 <span className="font-bold" style={{ color: s.color }}>
-                  {s.score}<span className="text-text-dim font-normal"> / 100</span>
+                  {s.score}<span className="text-gray-500 font-normal"> / 100</span>
                 </span>
               </div>
-              <div className="h-1.5 bg-border-subtle rounded-full overflow-hidden">
+              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-[800ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
                   style={{ width: `${s.score}%`, background: s.color }}
@@ -144,7 +145,7 @@ export function StudentProfile() {
         </div>
 
         {/* Subject remarks */}
-        <h2 className="text-base font-semibold text-text-heading mb-4 pb-2.5 border-b border-border-subtle">Teacher Remarks</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-4 pb-2.5 border-b border-gray-200">Teacher Remarks</h2>
         <div className="flex gap-2 flex-wrap mb-5">
           {subjects.map((s, i) => (
             <button
@@ -154,7 +155,7 @@ export function StudentProfile() {
                 'px-[18px] py-2 rounded-full border text-[13px] font-semibold cursor-pointer transition-all duration-200',
                 i === activeSubjIdx
                   ? 'opacity-100'
-                  : 'bg-surface-hover border-border-subtle text-text-dim hover:border-brand hover:text-text-body',
+                  : 'bg-gray-100 border-gray-200 text-gray-600 hover:border-brand hover:text-gray-900',
               )}
               style={
                 i === activeSubjIdx
@@ -167,7 +168,7 @@ export function StudentProfile() {
           ))}
         </div>
 
-        <div className="bg-surface border border-border-subtle rounded-xl p-5 mb-8 animate-fadeIn">
+        <div className="bg-white border border-gray-200 rounded-xl p-5 mb-8 animate-fadeIn">
           {/* Teacher row */}
           <div className="flex items-center gap-2.5 mb-4">
             <div
@@ -177,8 +178,8 @@ export function StudentProfile() {
               {getTeacherInitials(teacherName)}
             </div>
             <div>
-              <div className="text-[13px] font-semibold text-text-heading">{teacherName}</div>
-              <div className="text-[11px] text-text-dim">{activeSubj.name} Teacher · Term 2, 2025–26</div>
+              <div className="text-[13px] font-semibold text-gray-900">{teacherName}</div>
+              <div className="text-[11px] text-gray-500">{activeSubj.name} Teacher · Term 2, 2025–26</div>
             </div>
           </div>
 
@@ -186,7 +187,7 @@ export function StudentProfile() {
           <div className="mb-3">
             <div className="text-[11px] font-bold tracking-[0.6px] uppercase text-success mb-1.5">What's Going Well</div>
             {pool.strengths.map((pt, i) => (
-              <div key={i} className="flex gap-2 text-xs text-text-body leading-relaxed mb-1">
+              <div key={i} className="flex gap-2 text-xs text-gray-900 leading-relaxed mb-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-success flex-shrink-0 mt-1.5" />
                 <span>{pt}</span>
               </div>
@@ -197,34 +198,34 @@ export function StudentProfile() {
           <div className="mb-3">
             <div className="text-[11px] font-bold tracking-[0.6px] uppercase text-warning mb-1.5">Areas to Improve</div>
             {pool.improve.map((pt, i) => (
-              <div key={i} className="flex gap-2 text-xs text-text-body leading-relaxed mb-1">
+              <div key={i} className="flex gap-2 text-xs text-gray-900 leading-relaxed mb-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-warning flex-shrink-0 mt-1.5" />
                 <span>{pt}</span>
               </div>
             ))}
           </div>
 
-          <div className="text-xs text-text-dim italic mt-3.5 pt-3.5 border-t border-[#21262d] leading-relaxed">
+          <div className="text-xs text-gray-500 italic mt-3.5 pt-3.5 border-t border-gray-200 leading-relaxed">
             {pool.closing}
           </div>
         </div>
 
         {/* Class teacher remarks */}
-        <h2 className="text-base font-semibold text-text-heading mb-4 pb-2.5 border-b border-border-subtle">Class Teacher's Remarks</h2>
-        <div className="bg-surface border border-border-subtle border-l-4 border-l-brand rounded-xl px-7 py-6 mb-8">
+        <h2 className="text-base font-semibold text-gray-900 mb-4 pb-2.5 border-b border-gray-200">Class Teacher's Remarks</h2>
+        <div className="bg-white border border-gray-200 border-l-4 border-l-brand rounded-xl px-7 py-6 mb-8">
           <span className="text-5xl text-brand opacity-30 font-serif leading-[0.8] block mb-2.5">"</span>
-          <p className="text-sm text-text-body italic leading-[1.8]">{student.remarks}</p>
-          <div className="mt-4 pt-3.5 border-t border-border-subtle flex justify-between items-center">
-            <div className="text-xs text-text-dim">— {CLASS_TEACHER[student.class] ?? 'Class Teacher'}, Class {student.class}</div>
+          <p className="text-sm text-gray-900 italic leading-[1.8]">{student.remarks}</p>
+          <div className="mt-4 pt-3.5 border-t border-gray-200 flex justify-between items-center">
+            <div className="text-xs text-gray-500">— {CLASS_TEACHER[student.class] ?? 'Class Teacher'}, Class {student.class}</div>
             <div className="text-[11px] bg-[rgba(108,99,255,0.15)] text-brand-light px-2.5 py-0.5 rounded-full">Term 2 · 2025–26</div>
           </div>
         </div>
 
         {/* Fee status */}
-        <h2 className="text-base font-semibold text-text-heading mb-4 pb-2.5 border-b border-border-subtle">Fee Status</h2>
-        <div className="bg-surface border border-border-subtle rounded-xl p-5 flex justify-between items-center">
-          <div className="text-sm text-text-body">Outstanding Balance</div>
-          {mine || !state.currentParent ? (
+        <h2 className="text-base font-semibold text-gray-900 mb-4 pb-2.5 border-b border-gray-200">Fee Status</h2>
+        <div className="bg-white border border-gray-200 rounded-xl p-5 flex justify-between items-center">
+          <div className="text-sm text-gray-900">Outstanding Balance</div>
+          {mine || !state.currentTeacher ? (
             <div
               className="text-xl font-bold"
               style={{ color: student.fees > 0 ? '#ff6b6b' : '#51cf66' }}
@@ -232,7 +233,7 @@ export function StudentProfile() {
               {student.fees > 0 ? `${formatCurrency(student.fees)} Pending` : 'No dues — Cleared ✓'}
             </div>
           ) : (
-            <div className="text-sm text-text-dim">🔒 Financial information is private</div>
+            <div className="text-sm text-gray-500">🔒 Financial information is private</div>
           )}
         </div>
       </div>

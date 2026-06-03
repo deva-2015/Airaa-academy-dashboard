@@ -6,12 +6,15 @@ import {
   type ReactNode,
   type Dispatch,
 } from 'react';
-import type { PageId, ParentAccount, Student, Notification } from '../types';
+import type { PageId, Student, Notification } from '../types';
+import type { TeacherAccount } from '../data/teachers';
+import { generateMockStudents } from '../data/mockStudents';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
 export interface AppState {
-  currentParent: ParentAccount | null;
+  currentTeacher: TeacherAccount | null;
+  students: Student[];
   privacyOn: boolean;
   activePage: PageId;
   notifications: Notification[];
@@ -24,7 +27,8 @@ export interface AppState {
 }
 
 const initialState: AppState = {
-  currentParent: null,
+  currentTeacher: null,
+  students: [],
   privacyOn: true,
   activePage: 'dashboard',
   notifications: [],
@@ -39,7 +43,7 @@ const initialState: AppState = {
 // ── Actions ───────────────────────────────────────────────────────────────────
 
 export type AppAction =
-  | { type: 'LOGIN'; parent: ParentAccount }
+  | { type: 'LOGIN'; teacher: TeacherAccount }
   | { type: 'LOGOUT' }
   | { type: 'SET_PAGE'; page: PageId }
   | { type: 'SET_PRIVACY'; on: boolean }
@@ -60,8 +64,13 @@ export type AppAction =
 
 function reducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
-    case 'LOGIN':
-      return { ...state, currentParent: action.parent };
+    case 'LOGIN': {
+      const match = action.teacher.id.match(/ENV(\d+)_GRADE(\d+)/);
+      const env = match ? match[1] : '1';
+      const grade = match ? match[2] : '1';
+      const mockStudents = generateMockStudents(env, grade);
+      return { ...state, currentTeacher: action.teacher, students: mockStudents };
+    }
     case 'LOGOUT':
       return {
         ...initialState,
@@ -136,8 +145,8 @@ export function useApp() {
   if (!ctx) throw new Error('useApp must be used inside AppProvider');
   const { state, dispatch } = ctx;
 
-  const login = useCallback((parent: ParentAccount) => {
-    dispatch({ type: 'LOGIN', parent });
+  const teacherLogin = useCallback((teacher: TeacherAccount) => {
+    dispatch({ type: 'LOGIN', teacher });
   }, [dispatch]);
 
   const logout = useCallback(() => {
@@ -203,7 +212,7 @@ export function useApp() {
   return {
     state,
     dispatch,
-    login,
+    teacherLogin,
     logout,
     setPage,
     setPrivacy,

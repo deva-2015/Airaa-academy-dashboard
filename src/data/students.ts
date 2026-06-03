@@ -21,6 +21,14 @@ const lastNames: string[] = [
   "Fernandes","Pereira","D'Souza","Gomes","Rodrigues","Xavier","Saxena","Dwivedi","Tripathi","Upadhyay",
 ];
 
+const parentFirstNames: string[] = [
+  'Rajesh','Sunita','Vikram','Priya','Anil','Meena','Suresh','Kavitha','Ramesh','Latha',
+  'Mahesh','Deepa','Ganesh','Rekha','Satish','Usha','Mohan','Geetha','Venkat','Shobha',
+  'Ashok','Padma','Girish','Savitha','Harish','Nirmala','Sunil','Vasantha','Ravi','Sudha',
+  'Naresh','Manjula','Dinesh','Saritha','Umesh','Anitha','Prakash','Lakshmi','Nagesh','Radha',
+  'Srinivas','Jyothi','Kishore','Hema','Vivek','Swathi','Ajay','Bharathi','Vinod','Nalini',
+];
+
 const remarksPool: string[] = [
   'An exceptional student who consistently delivers outstanding work across all subjects. Demonstrates strong analytical thinking, takes initiative in class discussions, and is a positive role model for peers. Highly recommended for the school merit program.',
   'A dedicated and hardworking student who puts in consistent effort every day. Performs well in written assessments and shows genuine curiosity during lessons. With continued focus, has the potential to excel further in the coming term.',
@@ -65,14 +73,26 @@ export function generateStudents(): Student[] {
       const firstName = firstNames[(idx * 7 + 13) % firstNames.length];
       const lastName  = lastNames[(idx * 11 + 5) % lastNames.length];
       const attendance = ((idx * 13) % 22) + 75;
-      const math    = ((idx * 17) % 40) + 55;
-      const science = ((idx * 19) % 40) + 55;
-      const english = ((idx * 23) % 40) + 55;
-      const kannada = ((idx * 29) % 40) + 55;
-      const hindi   = ((idx * 31) % 40) + 55;
+
+      // Each student gets a base ability (30–89) that stays consistent across subjects.
+      // This creates realistic clusters: struggling (~17%), borderline (~17%),
+      // average (~25%), good (~25%), excellent (~17%).
+      const base = ((idx * 13 + 7) % 60) + 30;
+
+      // Per-subject variation ±10 on top of base (clamped 10–98)
+      const clamp = (v: number) => Math.min(98, Math.max(10, v));
+      const math    = clamp(base + ((idx * 7  + 3)  % 21) - 10);
+      const science = clamp(base + ((idx * 11 + 5)  % 21) - 10);
+      const english = clamp(base + ((idx * 17 + 9)  % 21) - 10);
+      const kannada = clamp(base + ((idx * 23 + 11) % 21) - 10);
+      const hindi   = clamp(base + ((idx * 29 + 13) % 21) - 10);
+
       const fees    = (idx % 5 === 0) ? (((idx % 3) + 1) * 75000) : 0;
       const remarks = remarksPool[idx % remarksPool.length];
-      result.push({ name: `${firstName} ${lastName}`, class: className, roll, attendance, math, science, english, kannada, hindi, fees, remarks });
+      const parentFirst = parentFirstNames[(idx * 37 + 17) % parentFirstNames.length];
+      const parentTitle = (idx % 2 === 0) ? 'Mr.' : 'Mrs.';
+      const parentName = `${parentTitle} ${parentFirst} ${lastName}`;
+      result.push({ name: `${firstName} ${lastName}`, class: className, roll, attendance, math, science, english, kannada, hindi, fees, remarks, parentName });
       idx++;
     }
   }
@@ -89,4 +109,10 @@ export function injectDuplicateNames(list: Student[]): Student[] {
   return list;
 }
 
-export const students: Student[] = injectDuplicateNames(generateStudents());
+const base = injectDuplicateNames(generateStudents());
+
+// Single-name students — rename an existing slot, count stays at 400
+const shlok = base.find(s => s.class === '3B' && s.roll === 7);
+if (shlok) shlok.name = 'Shlok';
+
+export const students: Student[] = base;

@@ -1,11 +1,12 @@
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
 import { fmtTime } from '../../utils/format';
-import type { Notification } from '../../types';
+import type { Notification, BroadcastMessage } from '../../types';
 
 interface Props {
   onClear: () => void;
   onClose: () => void;
+  onRelay: (msg: BroadcastMessage) => void;
 }
 
 function iconClass(n: Notification): string {
@@ -22,20 +23,15 @@ function iconEmoji(n: Notification): string {
   return '📥';
 }
 
-export function NotificationPanel({ onClear, onClose }: Props) {
+export function NotificationPanel({ onClear, onClose, onRelay }: Props) {
   const { state, updateNotification, setPendingOutgoing } = useApp();
   const { notifications } = state;
 
   function respondFromPanel(notifId: string, approved: boolean) {
     const n = notifications.find(x => x.id === notifId);
     if (!n) return;
-    const targetName = state.currentParent?.name ?? 'You';
-    // Broadcast response
-    try {
-      const ch = new BroadcastChannel('aira-academy');
-      ch.postMessage({ type: 'access-response', requestId: n.requestId, approved, targetParentName: targetName });
-      ch.close();
-    } catch { /* ignore */ }
+    const targetName = state.currentTeacher?.name ?? 'You';
+    onRelay({ type: 'access-response', requestId: n.requestId, approved, targetParentName: targetName });
     updateNotification(n.requestId, { status: approved ? 'granted' : 'declined', unread: false });
     if (!approved) setPendingOutgoing(null);
     onClose();

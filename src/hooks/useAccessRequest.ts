@@ -45,10 +45,10 @@ export function useAccessRequest() {
   const channelRef = useRef<BroadcastChannel | null>(null);
   // Refs so event listeners always see the latest values without stale closures
   const pendingRef = useRef(state.pendingOutgoing);
-  const parentRef = useRef(state.currentParent);
+  const parentRef = useRef(state.currentTeacher);
 
   useEffect(() => { pendingRef.current = state.pendingOutgoing; }, [state.pendingOutgoing]);
-  useEffect(() => { parentRef.current = state.currentParent; }, [state.currentParent]);
+  useEffect(() => { parentRef.current = state.currentTeacher; }, [state.currentTeacher]);
 
   // Resolve an access request (called locally or from broadcast)
   const resolveAccess = useCallback(
@@ -83,10 +83,10 @@ export function useAccessRequest() {
 
     ch.addEventListener('message', (e: MessageEvent<BroadcastMessage>) => {
       const msg = e.data;
-      const currentParent = parentRef.current;
+      const currentTeacher = parentRef.current;
 
       if (msg.type === 'access-request') {
-        if (!currentParent || currentParent.id !== msg.targetParentId) return;
+        if (!currentTeacher || currentTeacher.id !== msg.targetParentId) return;
         const n = makeNotification({
           type: 'incoming',
           requestId: msg.requestId,
@@ -118,7 +118,7 @@ export function useAccessRequest() {
   // Initiate an access request to view another student's profile
   const requestStudentAccess = useCallback(
     (student: Student) => {
-      const currentParent = parentRef.current;
+      const currentTeacher = parentRef.current;
       const real = findParentOf(student);
       const targetParent = real ?? {
         id: `synthetic-${student.class}-${student.roll}`,
@@ -131,8 +131,8 @@ export function useAccessRequest() {
       };
 
       const requestId = genRequestId();
-      const requesterName = currentParent?.name ?? 'A staff member';
-      const requesterId = currentParent?.id ?? null;
+      const requesterName = currentTeacher?.name ?? 'A staff member';
+      const requesterId = currentTeacher?.id ?? null;
 
       broadcast({
         type: 'access-request',

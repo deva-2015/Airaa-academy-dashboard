@@ -13,8 +13,8 @@
     margin: 0;
     padding: 0;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background: #0e1117;
-    color: #c9d1d9;
+    background: #ffffff;
+    color: #1a1a1a;
     overflow: hidden;
   }
 }
@@ -25,11 +25,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0e1117;
+  background: #f5f5f5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #30363d;
+  background: #cccccc;
   border-radius: 4px;
 }
 

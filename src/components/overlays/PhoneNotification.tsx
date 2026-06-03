@@ -50,7 +50,7 @@ export function PhoneNotification({ onRespond }: Props) {
               AA
             </div>
             <div className="flex-1">
-              <div className="text-xs font-semibold text-text-body">Aira Academy</div>
+              <div className="text-xs font-semibold text-text-body">Airaa Academy</div>
               <div className="text-[11px] text-text-dim">now</div>
             </div>
           </div>

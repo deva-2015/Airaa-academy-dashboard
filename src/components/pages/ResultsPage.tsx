@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
-import { students, CLASS_NAMES } from '../../data/students';
-import { calcAvg, calcTotal, isMyChild } from '../../utils/student';
+import { CLASS_NAMES } from '../../data/students';
+import { calcAvg, calcTotal, isMyStudent } from '../../utils/student';
 import { getGrade } from '../../utils/grades';
 import { formatCurrency } from '../../utils/format';
 
@@ -15,11 +15,11 @@ export function ResultsPage() {
   const [tab, setTab] = useState<Tab>('results');
   const [filterClass, setFilterClass] = useState('all');
 
-  const resultRows = filterClass === 'all' ? students : students.filter(s => s.class === filterClass);
+  const resultRows = filterClass === 'all' ? state.students : state.students.filter(s => s.class === filterClass);
 
-  let feeRows = students.filter(s => s.fees > 0);
-  if (state.privacyOn && state.currentParent) {
-    feeRows = feeRows.filter(s => isMyChild(s, state.currentParent));
+  let feeRows = state.students.filter(s => s.fees > 0);
+  if (state.privacyOn && state.currentTeacher) {
+    feeRows = feeRows.filter(s => isMyStudent(s, state.currentTeacher));
   }
 
   return (
@@ -115,7 +115,7 @@ export function ResultsPage() {
               {feeRows.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-3 py-4 text-success text-center">
-                    {state.currentParent ? `No pending fees for your child.` : 'No pending fees.'}
+                    {state.currentTeacher ? `No pending fees for your child.` : 'No pending fees.'}
                   </td>
                 </tr>
               ) : (

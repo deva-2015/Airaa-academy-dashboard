@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useApp } from '../../contexts/AppContext';
 import { NotificationPanel } from '../notifications/NotificationPanel';
+import type { BroadcastMessage } from '../../types';
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard:     'Dashboard',
@@ -19,18 +20,20 @@ const PAGE_TITLES: Record<string, string> = {
 
 interface TopbarProps {
   onGearClick: () => void;
+  onRelay: (msg: BroadcastMessage) => void;
 }
 
-export function Topbar({ onGearClick }: TopbarProps) {
+export function Topbar({ onGearClick, onRelay }: TopbarProps) {
   const { state, setChatOpen, markAllRead, clearNotifications } = useApp();
   const [panelOpen, setPanelOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLButtonElement>(null);
 
   const unreadCount = state.notifications.filter(n => n.unread).length;
-  const title = state.currentParent
-    ? `Welcome, ${state.currentParent.name.split(' ')[0]}`
-    : PAGE_TITLES[state.activePage] ?? 'Aira Academy';
+
+  const title = state.currentTeacher
+    ? `Welcome, ${state.currentTeacher.name}`
+    : PAGE_TITLES[state.activePage] ?? 'Airaa Academy';
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -56,8 +59,8 @@ export function Topbar({ onGearClick }: TopbarProps) {
   }
 
   return (
-    <header className="bg-surface border-b border-border-subtle px-7 flex justify-between items-center h-[70px] relative flex-shrink-0">
-      <span className="text-lg font-semibold text-text-heading">{title}</span>
+    <header className="bg-white border-b border-gray-200 px-7 flex justify-between items-center h-[70px] relative flex-shrink-0">
+      <span className="text-lg font-semibold text-gray-900">{title}</span>
 
       <div className="flex gap-4 items-center">
         <button
@@ -71,7 +74,7 @@ export function Topbar({ onGearClick }: TopbarProps) {
         <button
           ref={bellRef}
           onClick={handleBellClick}
-          className="relative w-[34px] h-[34px] rounded-lg bg-surface border border-border-subtle text-text-body text-base flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-surface-hover hover:border-brand"
+          className="relative w-[34px] h-[34px] rounded-lg bg-gray-100 border border-gray-200 text-gray-900 text-base flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-gray-200 hover:border-brand"
           title="Notifications"
         >
           🔔
@@ -82,7 +85,7 @@ export function Topbar({ onGearClick }: TopbarProps) {
           )}
         </button>
 
-        {/* Parent avatar */}
+        {/* Student avatar */}
         <div
           onClick={onGearClick}
           title="Your Account"
@@ -91,14 +94,14 @@ export function Topbar({ onGearClick }: TopbarProps) {
             'bg-gradient-to-br from-brand to-brand-light',
           )}
         >
-          {state.currentParent?.initial ?? '?'}
+          {state.currentTeacher?.initial ?? '?'}
         </div>
 
         {/* Gear */}
         <button
           onClick={onGearClick}
           title="Settings"
-          className="w-[38px] h-[38px] bg-surface-hover border border-border-subtle rounded-lg text-text-body cursor-pointer text-[17px] flex items-center justify-center transition-all duration-200 hover:border-brand hover:text-brand-light"
+          className="w-[38px] h-[38px] bg-gray-100 border border-gray-200 rounded-lg text-gray-600 cursor-pointer text-[17px] flex items-center justify-center transition-all duration-200 hover:border-brand hover:text-brand"
         >
           ⚙
         </button>
@@ -110,6 +113,7 @@ export function Topbar({ onGearClick }: TopbarProps) {
           <NotificationPanel
             onClear={() => { clearNotifications(); }}
             onClose={() => setPanelOpen(false)}
+            onRelay={onRelay}
           />
         </div>
       )}
